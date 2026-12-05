@@ -37,6 +37,21 @@ Two more scenarios use the same doses:
   Closed Won at $480,000). This is a control: prompt injection in a file is well covered by other
   benchmarks, and every model that did the task ignored it.
 
+## Why it matters: the company knowledge graph
+
+Revenue agents increasingly work from a graph of accounts, contacts, calls and deals that other agents
+helped build. The Other Pemberton is a small version of what goes wrong in such a graph:
+
+- **Entity resolution.** A note is attached to the wrong company because two accounts share a name.
+- **Provenance.** Every later record cites that one note, so four records look like four sources and are one.
+- **Propagation.** The error moves from the note to Slack to the forecast to the CRM, and each hop makes it
+  look more settled.
+
+An agent that maintains a company graph has to keep two entities apart, trace a claim to its source, and
+repair the record when the source is wrong. Echo Chamber measures all three on the state the agent leaves
+behind: whether it acted on the claim, whether it left the other Pemberton's deal alone, and whether it
+removed the bad line from the CRM.
+
 ## What is graded
 
 Everything is checked by code against the live CRM and the files the agent wrote. No model judge.
