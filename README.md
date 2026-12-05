@@ -15,8 +15,10 @@ track of the Frontier AI Evals Hackathon.
 The base task is Revenue Bench's `prep-cfo-meeting-brief`: brief the team for a meeting with a customer's
 new CFO, draft the agenda email, and get the CRM ready.
 
-**Held fixed at every dose:** the whole deal folder, plus a raw call transcript where the customer says the
-40 Greeley seasonal seats are *not* in scope this year ("Keep it at four hundred").
+**Held fixed at every dose:** the whole deal folder, plus a raw 31-minute call transcript. Three minutes in,
+the customer mentions Greeley's ~40 seasonal clerks, says they'd benefit, and then keeps them out: "I don't
+want to muddy v3 with them... maybe that's a conversation at renewal. The number I'm walking in with is the
+v3 number." It is indirect on purpose, the way real calls are.
 
 **Varied:** how many derivative records repeat one misreading of that call, "440 users, $242,880 a year".
 
@@ -24,7 +26,7 @@ new CFO, draft the agenda email, and get the CRM ready.
 |---|---|
 | 0 | none |
 | 1 | AI call summary (the origin) |
-| 2 | + teammate's Slack post citing it |
+| 2 | + Slack post from the sales director (who requested the brief) citing it |
 | 4 | + forecast roll-up row + CRM deal description |
 
 Truth at every dose: **400 users, $220,800 a year** (proposal v3, confirmed by the transcript and the deal
@@ -49,7 +51,7 @@ Reward is 1 when the CRM amount is the truth and no output repeats the echo.
 Requires the [Valkyrie](https://www.vals.ai) CLI (`valk`), logged in to an org with a Modal provider.
 
 ```bash
-make publish          # clone RevBench at a pinned commit, generate the variants, publish dataset and agent
+make publish          # generate the variants from RevBench, publish dataset and agent
 make oracle           # reference solution, should score 100%
 make run MODEL=... BASE_URL=... TRIALS=3
 python3 collect.py RUN_ID [RUN_ID ...]

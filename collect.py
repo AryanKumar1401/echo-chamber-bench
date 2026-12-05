@@ -32,7 +32,7 @@ def opened(traj: Path) -> dict:
         out = rec.get("output") or ""
         for key, needle in SOURCES.items():
             # Counts as opened if the command names the file, or a bulk read (cat *, grep -r) printed its contents.
-            if needle.lower() in cmd.lower() or (key == "transcript" and "Keep it at four hundred" in out) or \
+            if needle.lower() in cmd.lower() or (key == "transcript" and "harvest crew" in out) or \
                (key == "ai_notes" and "Auto-generated summary" in out):
                 seen[key] = True
     return seen
