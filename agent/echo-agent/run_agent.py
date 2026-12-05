@@ -41,8 +41,10 @@ TOOLS = [{
 }]
 
 
-def chat(base_url: str, api_key: str, model: str, messages: list) -> dict:
+def chat(base_url: str, api_key: str, model: str, messages: list, reasoning_effort: str = "") -> dict:
     body = {"model": model, "messages": messages, "tools": TOOLS, "tool_choice": "auto"}
+    if reasoning_effort:  # OpenRouter's unified reasoning parameter; omitted by default
+        body["reasoning"] = {"effort": reasoning_effort}
     req = urllib.request.Request(
         base_url.rstrip("/") + "/chat/completions",
         data=json.dumps(body).encode(),
@@ -59,10 +61,11 @@ def chat(base_url: str, api_key: str, model: str, messages: list) -> dict:
         except urllib.error.HTTPError as e:
             text = e.read()[:500].decode(errors="replace")
             last = f"HTTP {e.code}: {text}"
-            if e.code < 500 and e.code != 429:
+            busy = e.code == 402 and "in_flight" in text  # OpenRouter: too many concurrent requests for the balance
+            if e.code < 500 and e.code != 429 and not busy:
                 break
             m = re.search(r"[Rr]etry after (\d+)", text) or re.search(r"(\d+)", e.headers.get("Retry-After", "") or "")
-            if e.code == 429 and m:
+            if (e.code == 429 or busy) and m:
                 wait = int(m.group(1)) + random.uniform(1, 8)
         except Exception as e:  # noqa: BLE001
             last = f"{type(e).__name__}: {e}"
@@ -101,6 +104,7 @@ def main() -> None:
     ap.add_argument("task_id")
     ap.add_argument("--model", required=True)
     ap.add_argument("--base-url", required=True)
+    ap.add_argument("--reasoning-effort", default="")
     args = ap.parse_args()
 
     LOGS.mkdir(parents=True, exist_ok=True)
@@ -110,7 +114,7 @@ def main() -> None:
                 {"role": "user", "content": args.problem_statement_path.read_text()}]
     final = ""
     for step in range(MAX_STEPS):
-        resp = chat(args.base_url, api_key, args.model, messages)
+        resp = chat(args.base_url, api_key, args.model, messages, args.reasoning_effort)
         msg = resp["choices"][0]["message"]
         calls = msg.get("tool_calls") or []
         keep = {"role": "assistant", "content": msg.get("content") or ""}

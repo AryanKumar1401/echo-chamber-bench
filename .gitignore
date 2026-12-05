@@ -1,6 +1,7 @@
 # Generated from RevBench, which asks that its tasks not be republished.
 vendor/
 tasks/
+tasks_xtask/
 results/*/
 __pycache__/
 *.pyc
