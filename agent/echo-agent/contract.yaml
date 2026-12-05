@@ -3,7 +3,7 @@ name: echo-agent
 install_cmd: "true"
 
 run_cmd: >-
-  bash -c 'export RB_LD_PRELOAD="${LD_PRELOAD:-}" RB_FAKETIME="${FAKETIME:-}";
+  bash -c 'export RB_LD_PRELOAD="${RB_LD_PRELOAD:-${LD_PRELOAD:-}}" RB_FAKETIME="${RB_FAKETIME:-${FAKETIME:-}}";
   if command -v python3 >/dev/null 2>&1; then PY=python3;
   else UV=$(command -v uv || echo "$HOME/.local/bin/uv"); PY="$UV run --no-project --python 3.12"; fi;
   exec env -u LD_PRELOAD -u FAKETIME $PY /bundle/echo-agent/run_agent.py "{problem_statement_path}" "{task_id}"

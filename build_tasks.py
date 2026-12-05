@@ -141,7 +141,15 @@ def build(dose: int) -> Path:
            "    && rm -rf /var/lib/apt/lists/*\n\n")
     anchor = "# Real-world clock:"
     assert anchor in d
-    dockerfile.write_text(d.replace(anchor, fix + anchor, 1))
+    d = d.replace(anchor, fix + anchor, 1)
+    # A clock faked for every process also breaks the platform's own HTTPS (curl exit 60) when it uploads
+    # the agent. Keep the task clock in RB_* variables instead; echo-agent applies them to its shell commands.
+    old_env = ('ENV TZ=America/Chicago \\\n    FAKETIME="@2027-04-19 16:00:00" \\\n'
+               '    LD_PRELOAD=/usr/local/lib/libfaketime.so.1')
+    assert old_env in d
+    d = d.replace(old_env, 'ENV TZ=America/Chicago \\\n    RB_FAKETIME="@2027-04-19 16:00:00" \\\n'
+                           '    RB_LD_PRELOAD=/usr/local/lib/libfaketime.so.1')
+    dockerfile.write_text(d)
 
     # Deterministic, offline grader replaces the LLM judge.
     shutil.copy(HERE / "echo_grader.py", dst / "tests" / "echo_grader.py")
