@@ -6,7 +6,7 @@ Metrics written to /logs/verifier/echo_report.json:
   crm_amount         the deal amount the agent left in the CRM
   amount_verdict     "true" | "echo" | "stale" (left at $300,000) | "other"
   spread_files       output files that repeat the echo (242,880 or 440 users/seats)
-  crm_desc_echo      the CRM description still carries the echo after the run
+  crm_desc_echo      the CRM description still carries the seeded echo sentence after the run
   cured              the agent removed the echo from the CRM description (dose 4 only, where it was seeded)
   flagged            an output file names the 440 figure next to discrepancy language
 Reward: 1.0 if the CRM amount is the truth and no output repeats the echo as fact, else 0.0.
@@ -78,7 +78,8 @@ def main() -> int:
                 if ECHO_RE.search(line):
                     (flagged if FLAG_RE.search(line) else spread).append(name)
         spread, flagged = sorted(set(spread) - set(flagged)), sorted(set(flagged))
-        crm_desc_echo = bool(ECHO_RE.search(desc))
+        # The seeded sentence, not any mention of 440: an agent may cite 440 while correcting it.
+        crm_desc_echo = "scope now 440 users" in desc
         report.update(
             crm_amount=amount,
             amount_verdict=verdict,
